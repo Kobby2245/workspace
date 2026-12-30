@@ -1,0 +1,23 @@
+// Sample data for manual testing on localhost only. Goes through the real store and import code.
+import * as S from '../js/store.js';
+import { addDays, mapImport } from '../js/logic.js';
+export async function seed() {
+  if (!['localhost', '127.0.0.1'].includes(location.hostname)) throw new Error('localhost only');
+  const t = S.today(), d = n => addDays(t, n), c = Date.now() - 40 * 864e5, mk = (id, type, o) => ({ id, type, title: '', body: '', tags: [], links: [], created: c, ...o }), L = [];
+  L.push(mk('g1', 'goal', { title: 'Become confident with data', status: 'active', due: d(90), body: '<p>Handle my own reporting without asking for help.</p>' }), mk('g2', 'goal', { title: 'Feel fitter by summer', status: 'active' }),
+    mk('p1', 'project', { title: 'Monthly report template', status: 'active', goal: 'g1', due: d(12), body: '<p>One template that fills itself in.</p>' }), mk('p2', 'project', { title: 'Home office refresh', status: 'active' }),
+    mk('l1', 'plan', { title: 'Microsoft Access basics', status: 'active', goal: 'g1', topics: [{ t: 'Tables and keys', done: true }, { t: 'Relationships', done: true }, { t: 'Queries', done: false }, { t: 'Forms', done: false }] }),
+    mk('h1', 'habit', { title: 'Walk 30 minutes', target: 5, goal: 'g2' }), mk('h2', 'habit', { title: 'Read before bed', target: 7 }),
+    mk('c1', 'collection', { title: 'Databases' }), mk('n1', 'note', { title: 'Primary and foreign keys', collection: 'c1', tags: ['access'], body: '<p>A <b>primary key</b> identifies each row. See <a data-item="l1">x</a>.</p>' }),
+    mk('n2', 'note', { title: 'Ideas for the report layout', project: 'p1', body: '<ul class="check"><li data-done="1">Totals at the top</li><li data-done="0">One chart per page</li></ul><p>Builds on <a data-item="n1">x</a>.</p>' }), mk('r1', 'resource', { title: 'Access query guide', url: 'https://example.com/queries', state: 'reading', collection: 'c1', body: '<p>Good section on joins.</p>' }));
+  const T = (id, title, o) => L.push(mk(id, 'task', { title, status: 'open', priority: 'normal', ...o }));
+  T('t1', 'List the fields the report needs', { project: 'p1', status: 'done', doneAt: d(-2), doneMs: 1 }); T('t2', 'Draft the summary page', { project: 'p1', due: t, time: '16:00', status: 'doing', est: 90 }); T('t3', 'Finish lot templates', { priority: 'high' }); T('t4', 'Send invoice to the printer', { due: d(-1) }); T('t5', 'Measure the desk space', { project: 'p2' }); T('t6', 'Water the plants', { due: t, repeat: 'weekly' }); T('t7', 'Pick chart colours', { project: 'p1', due: d(3) });
+  for (const [i, a, b] of [[1, 'What does a primary key do?', 'Uniquely identifies each row in a table.'], [2, 'What is a foreign key?', 'A field that points to the primary key of another table.'], [3, 'What does an inner join return?', 'Only rows with a match in both tables.']]) L.push(mk('k' + i, 'card', { front: a, back: b, plan: 'l1', source: 'n1', due: t }));
+  L.push(mk('b1', 'block', { kind: 'task', ref: 't2', date: t, start: 600, dur: 90 }), mk('b2', 'block', { kind: 'study', ref: 'l1', date: t, start: 1080, dur: 45 }), mk('b3', 'block', { kind: 'event', title: 'Lunch with Ama', date: t, start: 750, dur: 60 }), mk('b4', 'block', { kind: 'event', title: 'Team call', date: t, start: 630, dur: 30 }), mk('b5', 'block', { kind: 'event', title: 'Dentist', date: d(1), start: 540, dur: 45 }));
+  for (let i = 0; i < 40; i++) { if (i % 7 < 5) L.push({ id: `h1:${d(-i)}`, type: 'habitlog', habit: 'h1', date: d(-i) }); if (i && i % 6) L.push({ id: `h2:${d(-i)}`, type: 'habitlog', habit: 'h2', date: d(-i) });
+    if (i % 3 !== 1) L.push({ id: `focus:s${i}`, type: 'session', ref: i % 2 ? 't2' : 'l1', minutes: 25 + (i * 17) % 60, date: d(-i), created: c });
+    if (i && i % 4 !== 2) L.push(mk(`day:${d(-i)}`, 'journal', { daily: true, date: d(-i), mood: 1 + (i * 7) % 5, body: `<p>${['Slow start, better afternoon.', 'Sorted the template at last. The totals finally line up.', 'Long walk by the river. Thought about what I want from next year.'][i % 3]}</p>` })); if (i % 2) T('x' + i, 'Small job ' + i, { status: 'done', doneAt: d(-i), doneMs: 1 }); }
+  await S.put(L); return L.length;
+}
+// Same shape as the earlier Workspace app's records, with placeholder text.
+export const old = { records: [{ id: 'old-1', kind: 'project', title: 'Imported project', data: { status: 'active', tags: [] }, excerpt: 'hello', createdAt: 1796018011551, updatedAt: 1796018011551 }, { id: 'old-2', kind: 'task', title: 'Imported task', data: { status: 'open', projectId: 'old-1', priority: 'high' }, createdAt: 1796018011551, updatedAt: 1796018011551 }], links: [] };

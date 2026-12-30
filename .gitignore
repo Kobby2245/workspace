@@ -1,0 +1,5 @@
+workspace-backup-*.json
+*.env
+.env*
+.DS_Store
+Thumbs.db
